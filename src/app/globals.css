@@ -14,13 +14,26 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: #020617;
+    --foreground: #f8fafc;
   }
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+}
+
+/* Custom Audio Player Styling */
+.custom-audio-player::-webkit-media-controls-panel {
+  background-color: transparent;
+}
+
+.custom-audio-player::-webkit-media-controls-play-button {
+  filter: invert(0.5);
+}
+
+.dark .custom-audio-player::-webkit-media-controls-panel {
+  filter: invert(1);
 }
