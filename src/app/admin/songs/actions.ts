@@ -2,57 +2,94 @@
 
 import { prisma } from '@/lib/prisma';
 import { revalidatePath } from 'next/cache';
-import { writeFile, unlink } from 'fs/promises';
+import { writeFile, unlink, access } from 'fs/promises';
+import { constants } from 'fs';
 import { join } from 'path';
 import * as mm from 'music-metadata';
 import crypto from 'crypto';
 
-export async function uploadSong(formData: FormData) {
-  const file = formData.get('file') as File;
+async function fileExists(path: string) {
+  try {
+    await access(path, constants.F_OK);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function uploadSongs(formData: FormData) {
+  const files = formData.getAll('files') as File[];
   const folderId = formData.get('folderId') as string;
 
-  if (!file || file.size === 0) throw new Error('File is required');
-
-  const bytes = await file.arrayBuffer();
-  const buffer = Buffer.from(bytes);
-
-  // Generate unique filename
-  const originalName = file.name;
-  const ext = originalName.substring(originalName.lastIndexOf('.'));
-  const uniqueName = crypto.randomUUID() + ext;
-  const uploadDir = join(process.cwd(), 'public', 'uploads');
-  const filePath = join(uploadDir, uniqueName);
-
-  // Write file to disk
-  await writeFile(filePath, buffer);
-
-  // Parse metadata
-  let title = originalName;
-  let artist = null;
-  let album = null;
-  let duration = null;
-
-  try {
-    const metadata = await mm.parseBuffer(buffer, file.type || 'audio/mpeg');
-    if (metadata.common.title) title = metadata.common.title;
-    artist = metadata.common.artist || null;
-    album = metadata.common.album || null;
-    duration = metadata.format.duration || null;
-  } catch (error) {
-    console.error('Metadata parsing error:', error);
+  if (!files || files.length === 0 || (files.length === 1 && files[0].size === 0)) {
+    throw new Error('No files provided');
   }
 
-  // Save to database
-  await prisma.song.create({
-    data: {
-      title,
-      artist,
-      album,
-      duration,
-      filePath: `/uploads/${uniqueName}`,
-      folderId: folderId ? parseInt(folderId) : null,
-    },
-  });
+  const uploadDir = join(process.cwd(), 'public', 'uploads');
+
+  for (const file of files) {
+    if (file.size === 0) continue;
+
+    const bytes = await file.arrayBuffer();
+    const buffer = Buffer.from(bytes);
+
+    // Parse metadata
+    let title = file.name.replace(/\.[^/.]+$/, ""); 
+    let artist = null;
+    let album = null;
+    let duration = null;
+    let coverPath = null;
+    const shortId = crypto.randomUUID().substring(0, 5);
+
+    try {
+      const metadata = await mm.parseBuffer(buffer, file.type || 'audio/mpeg');
+      if (metadata.common.title) title = metadata.common.title;
+      artist = metadata.common.artist || null;
+      album = metadata.common.album || null;
+      duration = metadata.format.duration || null;
+
+      // Handle Cover Art
+      const picture = metadata.common.picture?.[0];
+      if (picture) {
+        const coverExt = picture.format.includes('png') ? '.png' : '.jpg';
+        const coverName = `cover_${title.replace(/[^a-z0-9]/gi, '_').substring(0, 50)}_${shortId}${coverExt}`;
+        const coverFilePath = join(uploadDir, coverName);
+        await writeFile(coverFilePath, picture.data);
+        coverPath = `/uploads/${coverName}`;
+      }
+    } catch (error) {
+      console.error('Metadata parsing error:', error);
+    }
+
+    // Sanitize title for filename
+    const safeTitle = title.replace(/[^a-z0-9]/gi, '_').substring(0, 100);
+    const ext = file.name.substring(file.name.lastIndexOf('.'));
+    
+    let finalFileName = `${safeTitle}${ext}`;
+    let filePath = join(uploadDir, finalFileName);
+
+    // If file exists, only then add a unique suffix
+    if (await fileExists(filePath)) {
+      finalFileName = `${safeTitle}_${shortId}${ext}`;
+      filePath = join(uploadDir, finalFileName);
+    }
+
+    // Write MP3 file to disk
+    await writeFile(filePath, buffer);
+
+    // Save to database
+    await prisma.song.create({
+      data: {
+        title,
+        artist,
+        album,
+        duration,
+        filePath: `/uploads/${finalFileName}`,
+        coverPath,
+        folderId: folderId ? parseInt(folderId) : null,
+      },
+    });
+  }
 
   revalidatePath('/admin/songs');
 }
@@ -65,9 +102,12 @@ export async function deleteSong(formData: FormData) {
     // Delete from DB
     await prisma.song.delete({ where: { id } });
     
-    // Attempt to delete file from disk (ignoring errors if file missing)
+    // Attempt to delete files from disk
     try {
       await unlink(join(process.cwd(), 'public', song.filePath));
+      if (song.coverPath) {
+        await unlink(join(process.cwd(), 'public', song.coverPath));
+      }
     } catch (e) {
       console.error('File delete error:', e);
     }

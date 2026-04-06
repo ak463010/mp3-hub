@@ -64,14 +64,25 @@ export default async function FolderPage({ params }: { params: Promise<{ id: str
             {folder.songs.map(song => (
               <div key={song.id} className="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-md group">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                  <div className="flex-1 min-w-0">
-                    <h3 className="font-bold text-slate-800 dark:text-slate-100 truncate group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">{song.title}</h3>
-                    <div className="mt-1 flex items-center gap-2">
-                      <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">
-                        {song.artist || 'Unknown Artist'}
-                        {song.album && <span className="mx-1">•</span>}
-                        {song.album}
-                      </span>
+                  <div className="flex items-start gap-4 flex-1 min-w-0">
+                    {/* Cover Art */}
+                    <div className="w-16 h-16 shrink-0 bg-slate-100 dark:bg-slate-800 rounded-lg overflow-hidden border border-slate-200 dark:border-slate-700 flex items-center justify-center">
+                      {song.coverPath ? (
+                        <img src={song.coverPath} alt={song.title} className="w-full h-full object-cover" />
+                      ) : (
+                        <MusicIcon className="w-6 h-6 text-slate-400" />
+                      )}
+                    </div>
+
+                    <div className="flex-1 min-w-0">
+                      <h3 className="font-bold text-slate-800 dark:text-slate-100 truncate group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">{song.title}</h3>
+                      <div className="mt-1 flex items-center gap-2">
+                        <span className="text-xs text-slate-500 dark:text-slate-400 font-medium line-clamp-1">
+                          {song.artist || 'Unknown Artist'}
+                          {song.album && <span className="mx-1">•</span>}
+                          {song.album}
+                        </span>
+                      </div>
                     </div>
                   </div>
                   <div className="flex items-center gap-3 shrink-0">

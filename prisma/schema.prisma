@@ -25,6 +25,7 @@ model Song {
   album      String?
   duration   Float?
   filePath   String
+  coverPath  String?
   folderId   Int?
   folder     Folder?  @relation(fields: [folderId], references: [id], onDelete: SetNull)
   createdAt  DateTime @default(now())
