@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { MusicIcon, FolderIcon, DownloadIcon } from '@/components/Icons';
+import { MusicIcon, FolderIcon, NewspaperIcon, PlayIcon, CheckIcon } from '@/components/Icons';
 import { prisma } from '@/lib/prisma';
 
 export default async function AdminDashboard() {
@@ -10,34 +10,41 @@ export default async function AdminDashboard() {
   ]);
 
   const stats = [
-    { label: 'Total Tracks', value: songCount, icon: MusicIcon, color: 'indigo' },
-    { label: 'Categories', value: folderCount, icon: FolderIcon, color: 'amber' },
-    { label: 'Site Updates', value: updateCount, icon: DownloadIcon, color: 'emerald' },
+    { label: 'Total Tracks', value: songCount, icon: MusicIcon, color: 'secondary' },
+    { label: 'Categories', value: folderCount, icon: FolderIcon, color: 'secondary' },
+    { label: 'Site Updates', value: updateCount, icon: NewspaperIcon, color: 'secondary' },
   ];
 
   const cards = [
-    { title: 'Folders', description: 'Manage categories and directory structures.', icon: FolderIcon, href: '/admin/folders', color: 'indigo' },
-    { title: 'Songs', description: 'Upload multiple MP3 tracks with drag & drop.', icon: MusicIcon, href: '/admin/songs', color: 'amber' },
-    { title: 'Updates', description: 'Post news and site announcements.', icon: DownloadIcon, href: '/admin/updates', color: 'emerald' },
+    { title: 'Folders', description: 'Manage categories and directory structures.', icon: FolderIcon, href: '/admin/folders' },
+    { title: 'Songs', description: 'Upload multiple MP3 tracks with drag & drop.', icon: MusicIcon, href: '/admin/songs' },
+    { title: 'Updates', description: 'Post news and site announcements.', icon: NewspaperIcon, href: '/admin/updates' },
   ];
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-12">
       <header>
-        <h1 className="text-3xl font-extrabold text-slate-800 dark:text-white tracking-tight">System Overview</h1>
-        <p className="text-slate-500 dark:text-slate-400 mt-2">Manage your WAP MP3 portal content and system settings.</p>
+        <div className="inline-flex items-center gap-2 bg-secondary/10 px-4 py-2 rounded-full text-[10px] font-bold uppercase tracking-widest text-secondary mb-4">
+          <span className="relative flex h-2 w-2">
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary opacity-75"></span>
+            <span className="relative inline-flex rounded-full h-2 w-2 bg-secondary"></span>
+          </span>
+          System Status: Optimal
+        </div>
+        <h1 className="text-4xl font-heading text-primary dark:text-white tracking-tight">Console Overview</h1>
+        <p className="text-slate-500 font-medium mt-2">Welcome back. Here's what's happening across your music portal.</p>
       </header>
 
       {/* Stats Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
         {stats.map((stat) => (
-          <div key={stat.label} className="bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800 p-6 rounded-3xl flex items-center gap-4">
-            <div className={`w-12 h-12 rounded-2xl bg-${stat.color}-100 dark:bg-${stat.color}-900/30 text-${stat.color}-600 flex items-center justify-center`}>
-              <stat.icon className="w-6 h-6" />
+          <div key={stat.label} className="bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/5 p-8 rounded-3xl flex items-center gap-6 group hover:border-secondary transition-standard">
+            <div className="w-16 h-16 rounded-2xl bg-white dark:bg-slate-900 shadow-xl flex items-center justify-center text-secondary group-hover:bg-secondary group-hover:text-white transition-standard">
+              <stat.icon className="w-8 h-8" />
             </div>
             <div>
-              <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">{stat.label}</p>
-              <p className="text-2xl font-black text-slate-800 dark:text-white">{stat.value}</p>
+              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">{stat.label}</p>
+              <p className="text-3xl font-heading text-primary dark:text-white">{stat.value}</p>
             </div>
           </div>
         ))}
@@ -50,36 +57,48 @@ export default async function AdminDashboard() {
             <Link 
               key={card.title} 
               href={card.href}
-              className="group p-6 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-3xl shadow-sm hover:shadow-xl hover:border-indigo-500 dark:hover:border-indigo-400 transition-all hover:-translate-y-1"
+              className="group relative overflow-hidden p-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/5 rounded-[2.5rem] shadow-sm hover:shadow-2xl hover:border-secondary transition-standard"
             >
-              <div className={`w-14 h-14 rounded-2xl flex items-center justify-center mb-6 bg-${card.color}-100 dark:bg-${card.color}-900/30 text-${card.color}-600 dark:text-${card.color}-400 group-hover:scale-110 transition-transform`}>
+              <div className="w-14 h-14 rounded-2xl flex items-center justify-center mb-8 bg-slate-100 dark:bg-white/5 text-slate-400 group-hover:bg-secondary group-hover:text-white transition-standard">
                 <Icon className="w-7 h-7" />
               </div>
-              <h2 className="text-xl font-bold text-slate-800 dark:text-slate-100 group-hover:text-indigo-600 transition-colors">{card.title}</h2>
-              <p className="text-sm text-slate-500 dark:text-slate-400 mt-2 leading-relaxed">
+              <h2 className="text-2xl font-heading text-primary dark:text-white group-hover:text-secondary transition-standard">{card.title}</h2>
+              <p className="text-sm text-slate-500 mt-3 leading-relaxed">
                 {card.description}
               </p>
-              <div className="mt-6 flex items-center text-xs font-bold text-indigo-600 dark:text-indigo-400 opacity-0 group-hover:opacity-100 transition-opacity">
-                Manage Section &rarr;
+              <div className="mt-8 flex items-center gap-2 text-xs font-bold text-secondary uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-standard translate-x-[-10px] group-hover:translate-x-0">
+                Configure <PlayIcon className="w-3 h-3" />
               </div>
+              
+              {/* Decorative gradient */}
+              <div className="absolute top-0 right-0 w-32 h-32 bg-secondary/5 rounded-full blur-3xl -mr-16 -mt-16 group-hover:bg-secondary/10 transition-standard"></div>
             </Link>
           );
         })}
       </div>
 
-      <section className="bg-indigo-600 rounded-3xl p-8 text-white shadow-lg shadow-indigo-500/20 relative overflow-hidden">
-        <div className="relative z-10">
-          <h3 className="font-bold text-xl mb-2 flex items-center gap-2">
-            Pro Tip: Bulk Management
-          </h3>
-          <p className="text-indigo-100 text-sm max-w-2xl leading-relaxed">
-            You can now drag and drop hundreds of files at once in the Songs section. Our system will automatically extract covers, titles, and artist info from each file while you wait.
+      <section className="relative overflow-hidden rounded-[3rem] bg-primary p-10 md:p-14 text-white shadow-2xl">
+        <div className="relative z-10 max-w-2xl">
+          <div className="flex items-center gap-3 mb-6">
+            <div className="w-10 h-10 bg-white/10 rounded-xl flex items-center justify-center">
+              <CheckIcon className="text-cta w-6 h-6" />
+            </div>
+            <h3 className="font-heading text-2xl">
+              Next-Gen Upload System
+            </h3>
+          </div>
+          <p className="text-slate-300 text-lg leading-relaxed mb-10">
+            Our multi-upload engine is ready for high-volume intake. Drag hundreds of files to automatically extract high-res covers, metadata, and artist profiles in parallel.
           </p>
-          <Link href="/admin/songs" className="inline-block mt-6 bg-white text-indigo-600 px-6 py-2.5 rounded-xl font-bold text-sm hover:bg-indigo-50 transition-colors">
-            Try Multi-Upload Now
+          <Link href="/admin/songs" className="inline-flex items-center gap-2 bg-cta hover:bg-emerald-600 text-primary px-8 py-4 rounded-2xl font-bold transition-standard shadow-lg shadow-cta/20">
+            <MusicIcon />
+            Launch Uploader
           </Link>
         </div>
-        <MusicIcon className="absolute -right-10 -bottom-10 w-64 h-64 text-white/10 rotate-12" />
+        
+        {/* Abstract background elements */}
+        <div className="absolute -right-20 -bottom-20 w-80 h-80 bg-secondary/20 rounded-full blur-[100px]"></div>
+        <div className="absolute top-1/2 right-1/4 w-40 h-40 bg-cta/10 rounded-full blur-[60px]"></div>
       </section>
     </div>
   );

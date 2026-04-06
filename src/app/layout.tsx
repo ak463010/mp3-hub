@@ -1,12 +1,9 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
 import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"] });
-
 export const metadata: Metadata = {
-  title: "WAP MP3 Portal",
-  description: "Download the latest MP3s",
+  title: "Mp3Hub | Latest Music Portal",
+  description: "Download and stream the latest high-quality MP3s for free.",
 };
 
 export default function RootLayout({
@@ -16,7 +13,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={inter.className}>
+      <body className="antialiased font-body">
         {children}
       </body>
     </html>

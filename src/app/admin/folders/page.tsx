@@ -1,6 +1,6 @@
 import { prisma } from '@/lib/prisma';
 import { createFolder, deleteFolder } from './actions';
-import { FolderIcon, MusicIcon } from '@/components/Icons';
+import { FolderIcon, MusicIcon, PlusIcon, TrashIcon, CheckIcon } from '@/components/Icons';
 
 export default async function FoldersPage() {
   const folders = await prisma.folder.findMany({ 
@@ -9,78 +9,101 @@ export default async function FoldersPage() {
   });
 
   return (
-    <div className="space-y-10">
-      <header className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+    <div className="space-y-12">
+      <header className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
         <div>
-          <h1 className="text-3xl font-extrabold text-slate-800 dark:text-white tracking-tight flex items-center gap-3">
-            <div className="bg-indigo-100 dark:bg-indigo-900/30 p-2 rounded-2xl text-indigo-600">
-              <FolderIcon className="w-8 h-8" />
+          <div className="inline-flex items-center gap-2 bg-secondary/10 px-4 py-2 rounded-full text-[10px] font-bold uppercase tracking-widest text-secondary mb-4">
+            Library Architecture
+          </div>
+          <h1 className="text-4xl font-heading text-primary dark:text-white tracking-tight flex items-center gap-4">
+            <div className="bg-secondary p-2 rounded-2xl shadow-lg shadow-secondary/20">
+              <FolderIcon className="w-8 h-8 text-white" />
             </div>
             Categories
           </h1>
-          <p className="text-slate-500 dark:text-slate-400 mt-1">Organize your music library into folders.</p>
+          <p className="text-slate-500 font-medium mt-2">Map out your directory structure and musical genres.</p>
         </div>
       </header>
       
-      <section className="bg-slate-50 dark:bg-slate-800/50 p-8 rounded-[2rem] border border-slate-200 dark:border-slate-700 max-w-2xl shadow-sm">
-        <h2 className="text-xl font-bold mb-6 text-slate-800 dark:text-slate-100">Create New Category</h2>
-        <form action={createFolder} className="space-y-6">
-          <div>
-            <label className="block text-sm font-bold text-slate-600 dark:text-slate-400 mb-2 px-1">Category Name</label>
+      <section className="glass-card bg-slate-100 dark:bg-white/5 p-10 rounded-[3rem] border border-slate-200 dark:border-white/5 shadow-xl max-w-3xl">
+        <div className="flex items-center gap-3 mb-8">
+          <div className="w-8 h-8 bg-cta rounded-lg flex items-center justify-center text-primary">
+            <PlusIcon className="w-5 h-5" />
+          </div>
+          <h2 className="text-2xl font-heading text-primary dark:text-white">Build New Category</h2>
+        </div>
+        
+        <form action={createFolder} className="space-y-8">
+          <div className="space-y-2">
+            <label className="block text-xs font-bold text-slate-500 uppercase tracking-widest px-1">Namespace</label>
             <input 
               name="name" 
               type="text" 
               required 
-              placeholder="e.g. Pop Hits 2026"
-              className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 p-3.5 rounded-2xl text-sm outline-none focus:ring-2 focus:ring-indigo-500 transition-all shadow-sm" 
+              placeholder="e.g. Synthwave Classics"
+              className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/5 p-4 rounded-2xl text-lg font-heading focus:ring-2 focus:ring-secondary focus:border-transparent outline-none transition-standard shadow-sm" 
             />
           </div>
-          <div>
-            <label className="block text-sm font-bold text-slate-600 dark:text-slate-400 mb-2 px-1">Short Description (Optional)</label>
+          <div className="space-y-2">
+            <label className="block text-xs font-bold text-slate-500 uppercase tracking-widest px-1">Curator's Note (Optional)</label>
             <textarea 
               name="description" 
               rows={2}
-              placeholder="What kind of music is in this folder?"
-              className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 p-3.5 rounded-2xl text-sm outline-none focus:ring-2 focus:ring-indigo-500 transition-all shadow-sm" 
+              placeholder="Briefly describe the sonic palette of this folder..."
+              className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/5 p-4 rounded-2xl text-sm font-medium outline-none focus:ring-2 focus:ring-secondary focus:border-transparent transition-standard shadow-sm resize-none" 
             />
           </div>
-          <button type="submit" className="bg-indigo-600 hover:bg-indigo-700 text-white px-8 py-3.5 rounded-2xl font-bold shadow-lg shadow-indigo-500/20 transition-all active:scale-[0.98]">
-            Create Category
+          <button type="submit" className="bg-primary dark:bg-secondary hover:bg-slate-900 dark:hover:bg-indigo-600 text-white px-10 py-4 rounded-2xl font-bold shadow-xl shadow-primary/20 dark:shadow-secondary/20 transition-standard active:scale-[0.98] flex items-center gap-2">
+            <CheckIcon className="w-5 h-5" />
+            Initialize Folder
           </button>
         </form>
       </section>
 
-      <div className="grid gap-6 md:grid-cols-2">
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {folders.map(folder => (
-          <div key={folder.id} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 rounded-[2rem] flex justify-between items-start shadow-sm hover:shadow-xl transition-all group">
-            <div className="flex-1 min-w-0 pr-4">
-              <div className="flex items-center gap-2 mb-2">
-                <h3 className="font-bold text-xl text-slate-800 dark:text-slate-100 truncate group-hover:text-indigo-600 transition-colors">{folder.name}</h3>
-                <span className="bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-lg text-[10px] font-black text-slate-400 uppercase tracking-tighter shrink-0">
+          <div key={folder.id} className="group relative overflow-hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/5 p-8 rounded-[2.5rem] flex flex-col justify-between shadow-sm hover:shadow-2xl hover:border-secondary transition-standard">
+            <div className="mb-6">
+              <div className="flex items-start justify-between gap-4 mb-4">
+                <div className="w-12 h-12 bg-slate-100 dark:bg-white/5 rounded-2xl flex items-center justify-center text-slate-400 group-hover:bg-secondary group-hover:text-white transition-standard">
+                  <FolderIcon className="w-6 h-6" />
+                </div>
+                <div className="bg-secondary/10 text-secondary px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest">
                   {folder._count.songs} Tracks
-                </span>
+                </div>
               </div>
-              <p className="text-slate-500 dark:text-slate-400 text-sm line-clamp-2 italic leading-relaxed">
-                {folder.description || 'No description provided.'}
+              <h3 className="font-heading text-2xl text-primary dark:text-white group-hover:text-secondary transition-standard mb-3 break-words">{folder.name}</h3>
+              <p className="text-slate-500 text-sm font-medium line-clamp-2 leading-relaxed italic">
+                {folder.description || 'No specialized description provided.'}
               </p>
-              <div className="mt-4 flex items-center gap-2">
-                <MusicIcon className="w-3.5 h-3.5 text-slate-300" />
-                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Added {new Date(folder.createdAt).toLocaleDateString()}</span>
-              </div>
             </div>
-            <form action={deleteFolder} className="shrink-0">
-              <input type="hidden" name="id" value={folder.id} />
-              <button type="submit" className="text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/20 p-3 rounded-2xl transition-all border border-transparent hover:border-rose-100 dark:hover:border-rose-800/50">
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
-              </button>
-            </form>
+
+            <div className="flex items-center justify-between pt-6 border-t border-slate-100 dark:border-white/5">
+              <div className="flex items-center gap-2">
+                <MusicIcon className="w-4 h-4 text-slate-300" />
+                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Registry: {new Date(folder.createdAt).toLocaleDateString()}</span>
+              </div>
+              
+              <form action={deleteFolder} className="shrink-0">
+                <input type="hidden" name="id" value={folder.id} />
+                <button type="submit" className="p-3 bg-rose-500/10 hover:bg-rose-500 text-rose-500 hover:text-white rounded-xl transition-standard group/del">
+                  <TrashIcon className="w-5 h-5 group-hover/del:scale-110 transition-standard" />
+                </button>
+              </form>
+            </div>
+
+            {/* Decorative element */}
+            <div className="absolute top-0 right-0 w-24 h-24 bg-secondary/5 rounded-full blur-3xl -mr-12 -mt-12 group-hover:bg-secondary/10 transition-standard"></div>
           </div>
         ))}
+        
         {folders.length === 0 && (
-          <div className="col-span-full py-24 text-center bg-slate-50 dark:bg-slate-900/50 rounded-[3rem] border-2 border-dashed border-slate-200 dark:border-slate-800 text-slate-400">
-            <FolderIcon className="w-16 h-16 mx-auto mb-4 opacity-10" />
-            <p className="font-bold text-lg">No categories yet</p>
-            <p className="text-sm mt-1">Start by creating your first folder above.</p>
+          <div className="col-span-full py-32 text-center glass-card rounded-[3rem] border-2 border-dashed border-slate-200 dark:border-white/5">
+            <div className="w-20 h-20 bg-slate-100 dark:bg-white/5 rounded-full flex items-center justify-center mx-auto mb-6 text-slate-300">
+              <FolderIcon className="w-10 h-10" />
+            </div>
+            <h3 className="text-2xl font-heading text-primary dark:text-white mb-2">No Categories Identified</h3>
+            <p className="text-slate-500 font-medium max-w-xs mx-auto">Your portal architecture is currently flat. Create a folder to start organizing.</p>
           </div>
         )}
       </div>
